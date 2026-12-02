@@ -78,6 +78,11 @@ export const JOYSTICK_CSS = `
 }
 
 .zoooom-zoom-half {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
   width: 50%;
   height: 100%;
   display: flex;
@@ -93,6 +98,11 @@ export const JOYSTICK_CSS = `
 
 .zoooom-zoom-half:hover {
   background: rgba(255, 255, 255, 0.25);
+}
+
+.zoooom-zoom-half:focus-visible {
+  outline: 2px solid #2196f3;
+  outline-offset: 2px;
 }
 
 .zoooom-zoom-out {

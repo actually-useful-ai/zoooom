@@ -93,7 +93,9 @@ export class Zoooom {
       translateY: 0,
       velocityX: 0,
       velocityY: 0,
+      minScale: this.options.minScale,
       maxScale: typeof this.options.maxScale === 'number' ? this.options.maxScale : 10,
+      velocityDamping: this.options.velocityDamping,
       baseScale: 1,
       isDragging: false,
       isAnimating: false,
@@ -117,28 +119,36 @@ export class Zoooom {
     }
 
     // Attach input handlers
+    const onPan = (x: number, y: number) => {
+      this.options.onPan?.(x, y);
+      this.emit('pan', x, y);
+    };
+    const onZoom = (scale: number) => {
+      this.options.onZoom?.(scale);
+      this.emit('zoom', scale);
+    };
     if (this.options.mouse) {
-      this.cleanups.push(attachMouse(this.state, this.elements, this.options.onPan));
+      this.cleanups.push(attachMouse(this.state, this.elements, onPan));
     }
     if (this.options.touch) {
       this.cleanups.push(attachTouch(
         this.state, this.elements, this.options.overscaleFactor,
-        this.options.onPan, this.options.onZoom,
+        onPan, onZoom, this.options.maxScale === 'auto',
       ));
     }
     if (this.options.wheel) {
       this.cleanups.push(attachWheel(
         this.state, this.elements, this.options.zoomFactor,
-        this.options.trackpadSensitivity, this.options.onZoom,
+        this.options.trackpadSensitivity, onZoom,
       ));
     }
     if (this.options.keyboard) {
       this.cleanups.push(attachKeyboard(
         this.state, this.elements, this.options.panStep,
-        this.options.zoomFactor, this.options.onPan, this.options.onZoom,
+        this.options.zoomFactor, onPan, onZoom, () => this.emit('reset'),
       ));
     }
-    this.cleanups.push(attachGesture(this.state, this.elements, this.options.onZoom));
+    this.cleanups.push(attachGesture(this.state, this.elements, onZoom));
 
     // Resize handler
     this.resizeHandler = () => centerImage(this.state, this.elements);
@@ -230,12 +240,10 @@ export class Zoooom {
 
   /**
    * Apply velocity directly (used by joystick plugin).
-   * Sets velocity and lets the rAF loop handle movement.
+   * Move by one frame's displacement and notify pan listeners.
    */
   applyVelocity(vx: number, vy: number): void {
-    this.state.translateX += vx;
-    this.state.translateY += vy;
-    updateTransform(this.state, this.elements);
+    this.panBy(vx, vy);
   }
 
   /** Get the internal state (for plugin access) */
@@ -289,7 +297,7 @@ export class Zoooom {
     this.elements.container.removeAttribute('role');
     this.elements.container.removeAttribute('aria-label');
 
-    this.listeners.clear();
     this.emit('destroy');
+    this.listeners.clear();
   }
 }

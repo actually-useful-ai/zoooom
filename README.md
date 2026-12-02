@@ -6,7 +6,7 @@
 
 </div>
 
-Zero-dependency pan/zoom image viewer. 25KB.
+zoooom is a TypeScript image viewer for panning and zooming with mouse, touch, and keyboard input. An optional joystick plugin adds on-screen controls.
 
 I got tired of image hosts compressing everything and couldn't find a viewer that zoomed toward the cursor instead of the center. So I built one.
 
@@ -14,6 +14,10 @@ I got tired of image hosts compressing everything and couldn't find a viewer tha
 
 ```bash
 npm install zoooom
+```
+
+```html
+<div id="container" style="width:100%;height:500px"></div>
 ```
 
 ```js
@@ -31,7 +35,7 @@ This one zooms toward your cursor. The coordinate math keeps the pixel under you
 
 Images render at native resolution regardless of container size. A calculated base scale fits them visually, so zooming in reveals actual source pixels instead of upscaling a constrained raster. This works in a 500px embed or a full-viewport viewer.
 
-**Zero dependencies. ~25KB. Works with a script tag.**
+The viewer has no runtime dependencies and works with a script tag.
 
 ---
 
@@ -46,7 +50,7 @@ Images render at native resolution regardless of container size. A calculated ba
 | Safari gestures | Native gesture zoom |
 | Single touch | Pan |
 | Two-finger pinch | Zoom with center tracking |
-| Arrow keys | Pan with momentum |
+| Arrow keys | Pan with momentum, or immediately with reduced motion |
 | +/- keys | Zoom |
 | R key | Reset |
 | Joystick (plugin) | 8-direction pan + zoom |
@@ -113,10 +117,11 @@ Full bundle: `unpkg.com/zoooom/dist/zoooom-full.iife.global.js`
 ## Accessibility
 
 - `prefers-reduced-motion` honored (no transitions, no momentum)
-- Full keyboard navigation
+- Arrow keys pan the focused viewer, +/- zoom, and R resets
+- Joystick zoom buttons support Enter and Space
 - ARIA on all controls
-- 44px touch targets
-- Joystick announces direction and speed to screen readers
+- Joystick zoom targets are narrower than 44px
+- Joystick exposes direction and speed through ARIA values
 
 ## CSS Variables
 
@@ -142,6 +147,19 @@ Disable auto-injection with `injectStyles: false` and use `zoooom/css` for a sta
 <script>new Zoooom('#v', { src: 'photo.jpg' });</script>
 ```
 
+## Local development
+
+Node.js 18 or later is required. From the repository root:
+
+```bash
+npm ci
+npm run check
+npm test
+npm run build
+```
+
+The build writes JavaScript bundles, TypeScript declarations, and standalone CSS to `dist/`. Tests run in jsdom; they do not verify browser rendering or screen-reader behavior. The viewer requires a browser DOM and a container with explicit dimensions.
+
 ## License
 
-MIT
+[MIT](LICENSE)

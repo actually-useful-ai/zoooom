@@ -17,7 +17,9 @@ function makeState(overrides: Partial<ZoooomState> = {}): ZoooomState {
     translateY: 0,
     velocityX: 0,
     velocityY: 0,
+    minScale: 0.8,
     maxScale: 10,
+    velocityDamping: 0.85,
     baseScale: 1,
     isDragging: false,
     isAnimating: false,
@@ -177,6 +179,12 @@ describe('calculateMaxScale', () => {
 // --- zoomTowardsPoint ---
 
 describe('zoomTowardsPoint', () => {
+  it('honors a configured minimum scale', () => {
+    const state = makeState({ minScale: 0.25 });
+    zoomTowardsPoint(state, makeElements(), 0.1);
+    expect(state.scale).toBe(0.25);
+  });
+
   it('zooms in and adjusts translate to keep point stationary', () => {
     const state = makeState({ maxScale: 10 });
     const elements = makeElements();
@@ -237,6 +245,27 @@ describe('zoomTowardsPoint', () => {
 // --- animateMovement ---
 
 describe('animateMovement', () => {
+  it('uses configured velocity damping on each frame', () => {
+    const frames: FrameRequestCallback[] = [];
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => {
+      frames.push(fn);
+      return frames.length;
+    });
+    try {
+      const state = makeState({ velocityX: 10, velocityY: -4, velocityDamping: 0.5 });
+      const onPan = vi.fn();
+      animateMovement(state, makeElements(), onPan);
+      frames.shift()!(0);
+      expect(onPan).toHaveBeenLastCalledWith(10, -4);
+      expect(state.velocityX).toBe(5);
+      expect(state.velocityY).toBe(-2);
+      frames.shift()!(16);
+      expect(onPan).toHaveBeenLastCalledWith(15, -6);
+    } finally {
+      rafSpy.mockRestore();
+    }
+  });
+
   it('zeroes velocity immediately when reducedMotion is true', () => {
     const state = makeState({ reducedMotion: true, velocityX: 10, velocityY: -5 });
     const elements = makeElements();

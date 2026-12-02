@@ -7,13 +7,14 @@ export interface JoystickDOM {
   toggle: HTMLButtonElement;
   disc: HTMLElement;
   innerCircle: HTMLElement;
-  zoomIn: HTMLElement;
-  zoomOut: HTMLElement;
+  zoomIn: HTMLButtonElement;
+  zoomOut: HTMLButtonElement;
 }
 
 export function createJoystickDOM(container: HTMLElement): JoystickDOM {
   // Toggle button (compass)
   const toggle = document.createElement('button');
+  toggle.type = 'button';
   toggle.className = 'zoooom-joystick-toggle';
   toggle.setAttribute('aria-label', 'Toggle navigation joystick');
   toggle.setAttribute('aria-expanded', 'false');
@@ -24,6 +25,7 @@ export function createJoystickDOM(container: HTMLElement): JoystickDOM {
   const wrap = document.createElement('div');
   wrap.className = 'zoooom-joystick-wrap';
   wrap.setAttribute('aria-hidden', 'true');
+  wrap.inert = true;
 
   // Disc (outer pan area)
   const disc = document.createElement('div');
@@ -40,18 +42,16 @@ export function createJoystickDOM(container: HTMLElement): JoystickDOM {
   const innerCircle = document.createElement('div');
   innerCircle.className = 'zoooom-inner-circle';
 
-  const zoomOut = document.createElement('div');
+  const zoomOut = document.createElement('button');
+  zoomOut.type = 'button';
   zoomOut.className = 'zoooom-zoom-half zoooom-zoom-out';
-  zoomOut.setAttribute('role', 'button');
   zoomOut.setAttribute('aria-label', 'Zoom out');
-  zoomOut.setAttribute('tabindex', '0');
   zoomOut.textContent = '\u2212'; // −
 
-  const zoomIn = document.createElement('div');
+  const zoomIn = document.createElement('button');
+  zoomIn.type = 'button';
   zoomIn.className = 'zoooom-zoom-half zoooom-zoom-in';
-  zoomIn.setAttribute('role', 'button');
   zoomIn.setAttribute('aria-label', 'Zoom in');
-  zoomIn.setAttribute('tabindex', '0');
   zoomIn.textContent = '+';
 
   innerCircle.appendChild(zoomOut);
