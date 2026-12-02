@@ -1,4 +1,3 @@
-import { MIN_SCALE } from '../core/constants.js';
 import { calculateMaxScale, updateTransform } from '../core/transform.js';
 
 import type { ZoooomState, ZoooomElements, InputCleanup } from '../types.js';
@@ -21,6 +20,7 @@ export function attachTouch(
   overscaleFactor: number,
   onPan?: (x: number, y: number) => void,
   onZoom?: (scale: number) => void,
+  autoMaxScale: boolean = true,
 ): InputCleanup {
   const { container } = elements;
 
@@ -63,8 +63,10 @@ export function attachTouch(
       const currentDistance = getDistance(e);
       const scaleFactor = currentDistance / state.initialDistance;
       const targetScale = state.initialScale * scaleFactor;
-      state.maxScale = calculateMaxScale(state, overscaleFactor);
-      const newScale = Math.max(MIN_SCALE, Math.min(targetScale, state.maxScale));
+      if (autoMaxScale) {
+        state.maxScale = calculateMaxScale(state, overscaleFactor);
+      }
+      const newScale = Math.max(state.minScale, Math.min(targetScale, state.maxScale));
 
       if (newScale === state.scale) return;
 

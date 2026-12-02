@@ -50,10 +50,10 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://github.com/lukeslp/zoooom",
+  "homepage": "https://github.com/actually-useful-ai/zoooom",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lukeslp/zoooom.git"
+    "url": "https://github.com/actually-useful-ai/zoooom.git"
   },
   "engines": {
     "node": ">=18.0.0"

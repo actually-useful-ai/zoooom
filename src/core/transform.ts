@@ -1,4 +1,4 @@
-import { MIN_SCALE, OVERSCALE_FACTOR, VELOCITY_DAMPING } from './constants.js';
+import { OVERSCALE_FACTOR } from './constants.js';
 import type { ZoooomState, ZoooomElements } from '../types.js';
 
 /** The actual CSS scale applied to the image: baseScale * userScale */
@@ -37,8 +37,8 @@ export function animateMovement(
   function step() {
     state.translateX += state.velocityX;
     state.translateY += state.velocityY;
-    state.velocityX *= VELOCITY_DAMPING;
-    state.velocityY *= VELOCITY_DAMPING;
+    state.velocityX *= state.velocityDamping;
+    state.velocityY *= state.velocityDamping;
 
     updateTransform(state, elements);
     onPan?.(state.translateX, state.translateY);
@@ -123,7 +123,7 @@ export function zoomTowardsPoint(
   if (!elements.container || !elements.image) return;
 
   const currentUserScale = state.scale;
-  const newUserScale = Math.max(MIN_SCALE, Math.min(state.scale * delta, state.maxScale));
+  const newUserScale = Math.max(state.minScale, Math.min(state.scale * delta, state.maxScale));
 
   if (newUserScale === currentUserScale) return;
 

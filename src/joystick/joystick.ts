@@ -56,12 +56,17 @@ export class ZoooomJoystick {
     this.visible = true;
     this.dom.wrap.classList.add('visible');
     this.dom.wrap.setAttribute('aria-hidden', 'false');
+    this.dom.wrap.inert = false;
     this.dom.toggle.setAttribute('aria-expanded', 'true');
     if (this.hideTimer) clearTimeout(this.hideTimer);
   }
 
   hide(): void {
     this.visible = false;
+    if (this.dom.wrap.contains(document.activeElement)) {
+      this.dom.toggle.focus();
+    }
+    this.dom.wrap.inert = true;
     this.dom.wrap.classList.remove('visible');
     this.dom.wrap.setAttribute('aria-hidden', 'true');
     this.dom.toggle.setAttribute('aria-expanded', 'false');

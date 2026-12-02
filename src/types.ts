@@ -61,7 +61,9 @@ export interface ZoooomState {
   translateY: number;
   velocityX: number;
   velocityY: number;
+  minScale: number;
   maxScale: number;
+  velocityDamping: number;
   baseScale: number;
   isDragging: boolean;
   isAnimating: boolean;
